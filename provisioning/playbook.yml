@@ -1,0 +1,336 @@
+- name: Configure xavm
+  hosts: xavm
+  gather_facts: true
+  become: true
+  pre_tasks:
+    - name: Wait for SSH to accept connections
+      ansible.builtin.wait_for_connection:
+        delay: 0
+        sleep: 10
+        timeout: 900
+  roles:
+    - role: ansible-role-user-access
+      user_access_username: LocalAdmin
+      user_access_password: Password123!
+      user_access_ssh: true
+      user_access_sudo: true
+  tasks:
+    - name: Install malware-analysis prerequisites
+      ansible.builtin.apt:
+        name:
+          - git
+          - build-essential
+          - python3-pip
+          - python3-venv
+          - unzip
+          - p7zip-full
+          - curl
+          - wget
+          - default-jre
+          - yara
+          - radare2
+          - binwalk
+          - upx-ucl
+          - xxd
+          - file
+          - hexedit
+          - bsdmainutils
+        state: present
+        update_cache: true
+
+    - name: Install Python malware-analysis libraries (pefile, yara-python, capstone)
+      ansible.builtin.pip:
+        name:
+          - pefile
+          - yara-python
+          - capstone
+          - oletools
+        break_system_packages: true
+        state: present
+
+    - name: Ensure /opt/ghidra exists
+      ansible.builtin.file:
+        path: /opt/ghidra
+        state: directory
+        mode: "0755"
+
+    - name: Download Ghidra 11.1.2
+      ansible.builtin.get_url:
+        url: https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_11.1.2_build/ghidra_11.1.2_PUBLIC_20240709.zip
+        dest: /tmp/ghidra.zip
+        mode: "0644"
+
+    - name: Extract Ghidra
+      ansible.builtin.unarchive:
+        src: /tmp/ghidra.zip
+        dest: /opt/ghidra
+        remote_src: true
+        creates: /opt/ghidra/ghidra_11.1.2_PUBLIC
+
+    - name: Symlink ghidraRun into /usr/local/bin
+      ansible.builtin.file:
+        src: /opt/ghidra/ghidra_11.1.2_PUBLIC/ghidraRun
+        dest: /usr/local/bin/ghidraRun
+        state: link
+        force: true
+
+    - name: Remove Ghidra archive
+      ansible.builtin.file:
+        path: /tmp/ghidra.zip
+        state: absent
+
+    - name: Ensure LocalAdmin Desktop exists
+      ansible.builtin.file:
+        path: /home/LocalAdmin/Desktop
+        state: directory
+        owner: LocalAdmin
+        group: LocalAdmin
+        mode: "0755"
+
+    - name: Copy samples folder to LocalAdmin Desktop
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../samples"
+        dest: /home/LocalAdmin/Desktop/
+        owner: LocalAdmin
+        group: LocalAdmin
+        mode: "0755"
+
+- name: Configure wvvm
+  hosts: wvvm
+  gather_facts: false
+  pre_tasks:
+    - name: Wait for PSRP listener to accept connections
+      ansible.builtin.wait_for_connection:
+        delay: 0
+        sleep: 10
+        timeout: 900
+  roles:
+    - role: ansible-role-user-access-windows
+      user_access_username: LocalAdmin
+      user_access_password: Password123!
+      user_access_rdp: True
+      user_access_admin: True
+  tasks:
+    - name: Ensure C:\Tools directory exists
+      ansible.windows.win_file:
+        path: C:\Tools
+        state: directory
+
+    - name: Ensure Sysinternals destination exists
+      ansible.windows.win_file:
+        path: C:\Tools\Sysinternals
+        state: directory
+
+    - name: Download Sysinternals Suite
+      ansible.windows.win_get_url:
+        url: https://download.sysinternals.com/files/SysinternalsSuite.zip
+        dest: C:\Windows\Temp\SysinternalsSuite.zip
+
+    - name: Extract Sysinternals Suite
+      community.windows.win_unzip:
+        src: C:\Windows\Temp\SysinternalsSuite.zip
+        dest: C:\Tools\Sysinternals
+
+    - name: Remove Sysinternals archive
+      ansible.windows.win_file:
+        path: C:\Windows\Temp\SysinternalsSuite.zip
+        state: absent
+
+    - name: Ensure x64dbg destination exists
+      ansible.windows.win_file:
+        path: C:\Tools\x64dbg
+        state: directory
+
+    - name: Download x64dbg snapshot
+      ansible.windows.win_get_url:
+        url: https://github.com/x64dbg/x64dbg/releases/download/snapshot/snapshot_2024-07-05_18-04.zip
+        dest: C:\Windows\Temp\x64dbg.zip
+
+    - name: Extract x64dbg
+      community.windows.win_unzip:
+        src: C:\Windows\Temp\x64dbg.zip
+        dest: C:\Tools\x64dbg
+
+    - name: Remove x64dbg archive
+      ansible.windows.win_file:
+        path: C:\Windows\Temp\x64dbg.zip
+        state: absent
+
+    - name: Ensure PE-bear destination exists
+      ansible.windows.win_file:
+        path: C:\Tools\PE-bear
+        state: directory
+
+    - name: Download PE-bear
+      ansible.windows.win_get_url:
+        url: https://github.com/hasherezade/pe-bear/releases/latest/download/PE-bear_x64_win_vs17.zip
+        dest: C:\Windows\Temp\PE-bear.zip
+
+    - name: Extract PE-bear
+      community.windows.win_unzip:
+        src: C:\Windows\Temp\PE-bear.zip
+        dest: C:\Tools\PE-bear
+
+    - name: Remove PE-bear archive
+      ansible.windows.win_file:
+        path: C:\Windows\Temp\PE-bear.zip
+        state: absent
+
+    - name: Ensure Detect It Easy destination exists
+      ansible.windows.win_file:
+        path: C:\Tools\DIE
+        state: directory
+
+    - name: Download Detect It Easy
+      ansible.windows.win_get_url:
+        url: https://github.com/horsicq/DIE-engine/releases/latest/download/die_win64_portable.zip
+        dest: C:\Windows\Temp\die.zip
+
+    - name: Extract Detect It Easy
+      community.windows.win_unzip:
+        src: C:\Windows\Temp\die.zip
+        dest: C:\Tools\DIE
+
+    - name: Remove DIE archive
+      ansible.windows.win_file:
+        path: C:\Windows\Temp\die.zip
+        state: absent
+
+    - name: Ensure LocalAdmin Desktop exists
+      ansible.windows.win_file:
+        path: C:\Users\LocalAdmin\Desktop
+        state: directory
+
+    - name: Copy samples folder to LocalAdmin Desktop
+      ansible.windows.win_copy:
+        src: "{{ playbook_dir }}/../samples"
+        dest: C:\Users\LocalAdmin\Desktop\
+
+    - name: Ensure Samples share directory exists
+      ansible.windows.win_file:
+        path: C:\Samples
+        state: directory
+
+    - name: Grant Everyone Modify on Samples folder (NTFS)
+      ansible.windows.win_acl:
+        path: C:\Samples
+        user: Everyone
+        rights: Modify
+        type: allow
+        state: present
+        inherit: ContainerInherit, ObjectInherit
+        propagation: None
+
+    - name: Create Samples SMB share with Everyone read/write
+      ansible.windows.win_share:
+        name: samples
+        path: C:\Samples
+        description: Malware sample drop share (read/write for Everyone)
+        change: Everyone
+        read: Everyone
+        state: present
+
+- name: Configure akvm
+  hosts: akvm
+  gather_facts: true
+  become: true
+  pre_tasks:
+    - name: Wait for SSH to accept connections
+      ansible.builtin.wait_for_connection:
+        delay: 0
+        sleep: 10
+        timeout: 900
+  roles:
+    - role: ansible-role-user-access
+      user_access_username: Carbon
+      user_access_password: Password123!
+      user_access_ssh: true
+      user_access_sudo: true
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Install red-team / payload-crafting packages
+      ansible.builtin.apt:
+        name:
+          - git
+          - python3-pip
+          - python3-venv
+          - mingw-w64
+          - msfpc
+          - metasploit-framework
+          - python3-impacket
+          - nmap
+          - responder
+          - crackmapexec
+          - yara
+          - upx-ucl
+          - unzip
+        state: present
+
+    - name: Ensure Payloads directory exists
+      ansible.builtin.file:
+        path: /home/Carbon/Payloads
+        state: directory
+        owner: Carbon
+        group: Carbon
+        mode: "0755"
+
+    - name: Ensure Carbon Desktop exists
+      ansible.builtin.file:
+        path: /home/Carbon/Desktop
+        state: directory
+        owner: Carbon
+        group: Carbon
+        mode: "0755"
+
+    - name: Copy samples folder to Carbon Desktop
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../samples"
+        dest: /home/Carbon/Desktop/
+        owner: Carbon
+        group: Carbon
+        mode: "0755"
+
+    - name: Install Sliver server binary
+      ansible.builtin.get_url:
+        url: https://github.com/BishopFox/sliver/releases/latest/download/sliver-server_linux
+        dest: /usr/local/bin/sliver-server
+        mode: "0755"
+        owner: root
+        group: root
+
+    - name: Install Sliver client binary
+      ansible.builtin.get_url:
+        url: https://github.com/BishopFox/sliver/releases/latest/download/sliver-client_linux
+        dest: /usr/local/bin/sliver-client
+        mode: "0755"
+        owner: root
+        group: root
+
+    - name: Install Sliver systemd unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/sliver.service
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Sliver C2 Server
+          After=network.target
+
+          [Service]
+          Type=simple
+          User=root
+          ExecStart=/usr/local/bin/sliver-server daemon
+          Restart=on-failure
+          RestartSec=5
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Enable Sliver daemon
+      ansible.builtin.systemd:
+        name: sliver
+        daemon_reload: true
+        enabled: true
+        state: started
