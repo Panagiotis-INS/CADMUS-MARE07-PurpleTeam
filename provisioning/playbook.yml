@@ -338,7 +338,7 @@
 
     - name: Install Sliver server binary
       ansible.builtin.get_url:
-        url: https://github.com/BishopFox/sliver/releases/latest/download/sliver-server_linux
+        url: https://github.com/BishopFox/sliver/releases/download/v1.7.9/sliver-server_linux-amd64
         dest: /usr/local/bin/sliver-server
         mode: "0755"
         owner: root
@@ -346,7 +346,7 @@
 
     - name: Install Sliver client binary
       ansible.builtin.get_url:
-        url: https://github.com/BishopFox/sliver/releases/latest/download/sliver-client_linux
+        url: https://github.com/BishopFox/sliver/releases/download/v1.7.9/sliver-client_linux-amd64
         dest: /usr/local/bin/sliver-client
         mode: "0755"
         owner: root
