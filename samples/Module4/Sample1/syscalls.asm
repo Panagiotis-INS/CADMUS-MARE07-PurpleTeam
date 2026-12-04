@@ -10,8 +10,14 @@
 #                 0F 05             syscall
 #                 C3                ret
 #
-# Symbols are emitted with their bare C names - MinGW/COFF on x86_64 applies no
-# leading underscore, so `SysNtClose` in C resolves to `SysNtClose` here.
+# The templates below are READ-ONLY prototypes. loader.c never executes them and
+# never patches them in place. At startup it copies all STUB_SIZE bytes into a
+# freshly allocated RW region, patches the SSN copy there, flips that region to
+# RX, and jumps into the copy.
+#
+# Why: patching in place writes to .text (RX) and faults at [stub+5] with
+# 0xC0000005, while placing the stubs in an RWX section makes Windows refuse to
+# load the binary outright ("not a valid application for this OS platform").
 # ============================================================================
 
     .text
@@ -20,13 +26,21 @@
     .global \name
 \name:
     .byte   0x4c, 0x8b, 0xd1        # mov r10, rcx (canonical encoding)
-    mov     $0x00000000, %eax       # SSN placeholder - patched at runtime
-    syscall
-    ret
+    .byte   0xb8                    # mov eax, imm32
+    .long   0x00000000              # SSN placeholder - patched at runtime
+    .byte   0x0f, 0x05              # syscall
+    .byte   0xc3                    # ret
 .endm
 
+
+# The five stubs are emitted back-to-back so loader.c can copy them as one
+# contiguous block into writable memory and index them by (STUB_COUNT, STUB_SIZE).
+    .global StubBlockStart
+    .global StubBlockEnd
+StubBlockStart:
     SYSCALL_STUB SysNtAllocateVirtualMemory
     SYSCALL_STUB SysNtProtectVirtualMemory
     SYSCALL_STUB SysNtCreateThreadEx
     SYSCALL_STUB SysNtWaitForSingleObject
     SYSCALL_STUB SysNtClose
+StubBlockEnd:

@@ -19,8 +19,8 @@ PYTHON   := python3
 
 CFLAGS   := -O2 -Wall -Wextra -Wno-unused-function \
             -fno-stack-protector -fno-asynchronous-unwind-tables \
-            -masm=intel -D_WIN32_WINNT=0x0601
-LDFLAGS  := -s -Wl,--subsystem,console
+            -D_WIN32_WINNT=0x0601
+LDFLAGS  := -s -Wl,--subsystem,console -Wl,--no-insert-timestamp
 LDLIBS   := -lkernel32
 
 SRCS     := loader.c
