@@ -189,7 +189,7 @@
 
     - name: Download x64dbg snapshot
       ansible.windows.win_get_url:
-        url: https://github.com/x64dbg/x64dbg/releases/download/snapshot/snapshot_2024-07-05_18-04.zip
+        url: https://github.com/x64dbg/x64dbg/releases/download/snapshot/snapshot_2025-03-15_15-57.zip
         dest: C:\Windows\Temp\x64dbg.zip
 
     - name: Extract x64dbg
@@ -209,7 +209,7 @@
 
     - name: Download PE-bear
       ansible.windows.win_get_url:
-        url: https://github.com/hasherezade/pe-bear/releases/latest/download/PE-bear_x64_win_vs17.zip
+        url: https://github.com/hasherezade/pe-bear/releases/download/v0.7.2/PE-bear_0.7.2_qt6_x64_win_vs22.zip
         dest: C:\Windows\Temp\PE-bear.zip
 
     - name: Extract PE-bear
@@ -229,7 +229,7 @@
 
     - name: Download Detect It Easy
       ansible.windows.win_get_url:
-        url: https://github.com/horsicq/DIE-engine/releases/latest/download/die_win64_portable.zip
+        url: https://github.com/horsicq/DIE-engine/releases/download/4.0.0/die_win64_4.0.0.zip
         dest: C:\Windows\Temp\die.zip
 
     - name: Extract Detect It Easy
