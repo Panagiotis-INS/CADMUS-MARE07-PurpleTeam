@@ -38,15 +38,61 @@
         state: present
         update_cache: true
 
-    - name: Install Python malware-analysis libraries (pefile, yara-python, capstone)
+    # NB: python3-venv is already installed by the apt task above (Noble needs
+    # it for `python3 -m venv` to work at all).
+    - name: Create virtualenv for malware-analysis Python libraries
+      ansible.builtin.command:
+        cmd: python3 -m venv /opt/malware-analysis/venv
+        creates: /opt/malware-analysis/venv/bin/python3
+
+    - name: Install Python malware-analysis libraries into the venv
       ansible.builtin.pip:
         name:
           - pefile
           - yara-python
           - capstone
           - oletools
-        break_system_packages: true
+        virtualenv: /opt/malware-analysis/venv
+        virtualenv_command: python3 -m venv
         state: present
+
+    - name: Make the analyse venv the default Python for LocalAdmin
+      ansible.builtin.copy:
+        dest: /home/LocalAdmin/.bashrc_venv
+        content: |
+          # Added by CADMUS-MARE07 provisioning.
+          # Malware-analysis libs (pefile, yara-python, capstone, oletools) live
+          # in their own venv so the system Python stays PEP 668 clean.
+          if [ -f /opt/malware-analysis/venv/bin/activate ]; then
+              . /opt/malware-analysis/venv/bin/activate
+          fi
+        owner: LocalAdmin
+        group: LocalAdmin
+        mode: "0644"
+
+    - name: Source the venv from LocalAdmin's .bashrc
+      ansible.builtin.lineinfile:
+        path: /home/LocalAdmin/.bashrc
+        line: '[ -f ~/.bashrc_venv ] && . ~/.bashrc_venv'
+        state: present
+        create: true
+        owner: LocalAdmin
+        group: LocalAdmin
+        mode: "0644"
+
+    - name: Symlink analyst CLIs from the venv into /usr/local/bin
+      ansible.builtin.file:
+        src: "/opt/malware-analysis/venv/bin/{{ item }}"
+        dest: "/usr/local/bin/{{ item }}"
+        state: link
+        force: true
+      loop:
+        - olevba
+        - oleid
+        - olemap
+        - olemeta
+        - mraptor
+        - oleobj
 
     - name: Ensure /opt/ghidra exists
       ansible.builtin.file:
