@@ -307,9 +307,6 @@
           - msfpc
           - metasploit-framework
           - python3-impacket
-          - nmap
-          - responder
-          - crackmapexec
           - yara
           - upx-ucl
           - unzip
