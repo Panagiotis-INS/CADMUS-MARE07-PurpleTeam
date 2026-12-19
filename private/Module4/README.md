@@ -25,8 +25,9 @@ anything — and gives you two purpose-built samples to practise on.
 | # | Section | Type | Time | Link |
 |---|---|---|---|---|
 | 1 | How Windows calls work | Theory + **Quiz (10 Q)** | 25 min | [`Theory/01_Windows_Calls/`](Theory/01_Windows_Calls/theory.md) |
-| 2 | Identifying direct calls | Theory + **Lab** | 30 + 90 min | [`Theory/02_Direct_Calls/`](Theory/02_Direct_Calls/theory.md) · [`Lab 2`](Challenges/Direct_Odd_Loader/CHALLENGE.md) |
-| 3 | Identifying indirect calls | Theory + **Lab** | 30 + 90 min | [`Theory/03_Indirect_Calls/`](Theory/03_Indirect_Calls/theory.md) · [`Lab 3`](Challenges/Indirect_Payload/CHALLENGE.md) |
+| 2 | Identifying direct calls | Theory + **Lab** | 30 + 90 min | [`Theory/02_Direct_Calls/`](Theory/02_Direct_Calls/theory.md) · [`Lab 2`](../../samples/Module4/Sample1/CHALLENGE.md) |
+| 3 | Identifying indirect calls | Theory + **Lab** | 30 + 90 min | [`Theory/03_Indirect_Calls/`](Theory/03_Indirect_Calls/theory.md) · [`Lab 3`](../../samples/Module4/Sample2/CHALLENGE.md) |
+| 4 | SysWhispers3 — generated stubs | Theory + **Lab** | 35 + 90 min | [`Theory/04_SysWhispers3/`](Theory/04_SysWhispers3/theory.md) · [`Lab 4`](../../samples/Module4/Sample3/CHALLENGE.md) |
 
 **[→ Quiz 1 (questions)](Quiz/Quiz_01_Windows_Calls.md)** ·
 answers in [`Quiz/Quiz_01_Windows_Calls_ANSWERS.md`](Quiz/Quiz_01_Windows_Calls_ANSWERS.md) —
@@ -46,9 +47,10 @@ touch either one.
 |---|---|---|
 | `Challenges/Direct_Odd_Loader/` | direct | Five inline syscall stubs + **a real planted logic bug** |
 | `Challenges/Indirect_Payload/` | indirect | `0F 05` is **not in the file at all** — borrowed from ntdll |
+| `Sample3/syswhispers3_loader.exe` | SysWhispers3 `jumper` | generated, not hand-written — the Chapter 2 signature **does not match** |
 
 You may also compare against the pre-existing
-[`Sample1`](../Sample1/README.md) (direct) and [`Sample2`](../Sample2/) (indirect)
+[`Sample1`](OLD/Sample1/README.md) (direct) and [`Sample2`](OLD/Sample2/README.md) (indirect)
 in this repository.
 
 ---

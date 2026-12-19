@@ -19,7 +19,8 @@
 | **FreshyCalls** | crummie5 — SSN sorting instead of neighbour walking | https://github.com/crummie5/FreshyCalls |
 | **Tartarus Gate** | trickster0 — layered Hell's/Halo's Gate variant | https://github.com/trickster0/TartarusGate |
 | **SysWhispers2** | jthuraisamy — the generator that popularised this class | https://github.com/jthuraisamy/SysWhispers2 |
-| **SysWhispers3** | klezvirus — adds indirect syscalls + egg hunting | https://github.com/klezvirus/SysWhispers3 |
+| **SysWhispers3** | klezVirus — adds indirect syscalls (jumper/randomized), egg hunting, x86/WoW64 | https://github.com/klezVirus/SysWhispers3 |
+| **SysWhispers3** | the author's write-up: *SysWhispers is dead, long live SysWhispers!* | https://klezvirus.github.io/posts/NoSysWhispers/ |
 | **SysWhispers (v1)** | jthuraisamy — original | https://github.com/jthuraisamy/SysWhispers |
 
 **Hell's Hall** (NUL0x4C) is the basis for Challenge C3. Its repository was not

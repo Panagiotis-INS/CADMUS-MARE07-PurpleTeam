@@ -1,6 +1,6 @@
 # Chapter 3 — Identifying Indirect Syscalls by Static Analysis
 
-**Module 4, Part 3 of 3** · Reading ≈ 30 min · then **Lab 3** (~90 min)
+**Module 4, Part 3 of 4** · Reading ≈ 30 min · then **Lab 3** (~90 min)
 
 > Prerequisite: Chapters 1 and 2. You need the stub layout and the Hell's/Halo's
 > Gate sign convention before this makes sense.
@@ -233,3 +233,7 @@ all statically.
 
 [`Assets/LINKS.md`](../../Assets/LINKS.md) §1 — Hell's Hall, SysWhispers3,
 Tartarus Gate.
+
+> **Next:** [Chapter 4 — SysWhispers3](../04_SysWhispers3/theory.md) takes the
+> two techniques from Chapters 2 and 3 and shows what happens when a
+> *generator* produces them.

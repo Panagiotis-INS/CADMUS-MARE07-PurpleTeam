@@ -13,6 +13,7 @@
 | `Sample2/sample2.exe` (pre-existing) | indirect | 46,080 | `ecc78aa79a91d68daa6c5c70f7fdd25574a5cb04a2af774d3b23b47816f5f315` | — |
 | **`Challenges/Direct_Odd_Loader/direct_odd_loader.exe`** | **direct + planted bug** | 46,080 | `517a036ba15bb4fbd36d0450fa2d52cdc2979367eaa44180c9e86b19d3ae3e96` | `CTF{0dd_by_0n3_55n_5h1f7}` |
 | **`Challenges/Indirect_Payload/indirect_payload.exe`** | **indirect** | 46,080 | `c2dc19e3afc020ae881c19258674d7a9258f25746a8f3fa448ad3ba530fda554` | `CTF{1nd1r3c7_7r4mp0l1n3_pwn}` |
+| **`Sample3/syswhispers3_loader.exe`** | **SysWhispers3 (jumper)** | 46,080 | `efea9e5c5e2f95e82145de8886cdbfd91eb6d93a267f300ca7a0768a19f564b2` | `CTF{5w3_6en3r473d_5y5c4ll5}` |
 
 All four share the same benign 276-byte payload
 (`68f32dc0…89d8`, `calc.exe` only). See `Assets/Docs/BENIGN_PAYLOAD.md`.
@@ -130,12 +131,66 @@ is borrowed from ntdll at runtime, they guessed.
 |---|---|---|---|---|---|---|---|---|
 | Lab 2 | 10 | 10 | 15 | 20 | 10 | 15 | 20 | 100 |
 | Lab 3 | 15 | 15 | 25 | 15 | 10 | 20 | — (bonus) | 100 |
+| Lab 4 | 15 | 20 | 15 | 15 | 10 | 25 | — | 100 |
 
 Suggested pass: ≥60 per lab, **with Lab 2 Task 4 and Lab 3 Task 1 mandatory**
 regardless of total — those two carry the actual learning objective.
 
 Suggested per-task split: **answer 60% / justification 40%**. A correct answer
 word with no reasoning is worth 6/10, not 10/10.
+
+---
+
+## Answer key — Lab 4 `syswhispers3_loader.exe`
+
+| # | Answer | Where it comes from | Pts |
+|---|---|---|---|
+| 1 | `0` | both `0F 05` hits are the imm32 `0x0000050f` in `SW3_GetSyscallAddress`'s compare | 15 |
+| 2 | `jumper` | 5 × `41 FF E3` (`jmp r11`), zero executed `syscall` | 20 |
+| 3 | `41 FF E3` | `jmp r11`; `r11` ← `call SW3_GetSyscallAddress` at stub entry | 15 |
+| 4 | `hash` | operand is the function-name hash resolved at runtime, not an SSN | 15 |
+| 5 | `calc` | payload is `windows/x64/exec CMD=calc.exe` | 10 |
+| 6 | `CTF{5w3_6en3r473d_5y5c4ll5}` | key `0xecd54ba065e8697c` from `movabs`, XOR little-endian | 25 |
+
+**Task 1 is the trap, and it is deliberate.** A naive byte count returns **2**,
+not `0`, on every SysWhispers3 x64 binary — the resolver's expected pattern
+`0x0000050f` embeds the bytes `0F 05` as an *immediate*, in `SyscallAddress`.
+Accept `0` with a correct explanation ("both hits are data inside a compare
+against `0x50f`"). Half marks for `2` with no reasoning; **zero** for `2` with
+a confident wrong explanation, because it shows the student did not look at the
+disassembly.
+
+**Task 2 marking.** `jumper` is the shipped method. `egg_hunter` cannot be built
+with MinGW at all (the generator exits early — see the theory chapter), so a
+student who answers `egg_hunter` has guessed from the absence of `syscall`
+without checking for the egg bytes, which are absent. `embedded` is wrong on
+the `41 FF E3` count.
+
+**On `jumper` vs `jumper_randomized`.** These are **not statically
+distinguishable** once symbols are stripped — both give `jmp r11`, two resolver
+calls per stub, and zero real `syscall`s. Accept `jumper` as the answer. Reward
+a student who says so explicitly and names what would settle it (symbols, or
+runtime correlation between the gadget address and the SSN in `EAX`). That is
+the best answer in the cohort and should be marked as such.
+
+**Task 4 marking.** The expected word is `hash`. A student answering `0`,
+`rust`, or a specific number has misread the operand. The stretch part of the
+justification — that regeneration changes the hash but not the stub *shape* —
+is the learning objective of the whole chapter; weigh it heavily.
+
+**Expected flag:** `CTF{5w3_6en3r473d_5y5c4ll5}`
+
+### Build tree notes (`Sample3/build/`)
+
+- The shipped binary is `METHOD=jumper`. Rebuild with `make METHOD=<m>`.
+- `SW3_DIR` must point at a SysWhispers3 checkout; the generator is *not*
+  vendored into this repo (it is a third-party tool and changes upstream).
+- `Tools/sw3_to_gas.py` exists because SysWhispers3's `-c mingw` mode emits
+  **MASM-dialect** `asm()` strings that GNU as rejects. It rewrites the naked
+  bodies to AT&T operand order — operand order only; opcodes and immediates are
+  unchanged, so the stub the analyst reverses is still the generator's stub.
+- Verified building: `embedded`, `jumper`, `jumper_randomized`.
+  **`egg_hunter` cannot be built with MinGW** (`-c msvc` required).
 
 ---
 

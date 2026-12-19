@@ -1,16 +1,16 @@
-# Lab 2 — `direct_odd_loader.exe`
+# Lab 2 — `sample1.exe`
 
 **Module 4 · Chapter 2 lab · Direct syscalls · Static only**
 
 > ⚠️ **This is a detonation-sandbox exercise.** Do all static work on `xavm`.
 > If you run it at all, run it on `wvvm` **after taking a snapshot**. Never on
-> the analyst workstation. See `../../Assets/Docs/BENIGN_PAYLOAD.md`.
+> the analyst workstation. See `BENIGN_PAYLOAD.md` in the module's `Assets/Docs/` (instructor copy).
 
 ---
 
 ## Brief
 
-You have been handed `direct_odd_loader.exe`. It is a 64-bit Windows console
+You have been handed `sample1.exe`. It is a 64-bit Windows console
 binary. The threat-intel feed says it is a direct-syscall loader, but the
 previous analyst could not get it to run — it crashes with
 `0xC0000005` at an address just past a `syscall`.
@@ -47,7 +47,7 @@ Answer 7 is the flag, `CTF{...}` in 1337-speak.
 - ✅ Static analysis: `objdump`, `strings`, `xxd`, `python3`, Ghidra, PE-bear, DIE, `yara`
 - ❌ Do **not** run the binary on `xavm`
 - ❌ Do **not** run on `wvvm` until tasks 1–7 are done — the point is static reasoning
-- ❌ You do **not** receive source. Only `direct_odd_loader.exe` is provided.
+- ❌ You do **not** receive source. Only `sample1.exe` is provided.
 - ✅ You may consult the module theory, and your own disassembly
 
 ---
@@ -55,18 +55,18 @@ Answer 7 is the flag, `CTF{...}` in 1337-speak.
 ## Setup
 
 ```bash
-cd /home/LocalAdmin/Desktop/samples/Module4/NEW/Challenges/Direct_Odd_Loader
-ls -l          # you should see: direct_odd_loader.exe, CHALLENGE.md
+cd /home/LocalAdmin/Desktop/samples/Module4/Sample1
+ls -l          # you should see: sample1.exe, CHALLENGE.md
 mkdir -p ~/triage/lab2 && cd ~/triage/lab2
-cp ../../(path)/direct_odd_loader.exe .
+cp /home/LocalAdmin/Desktop/samples/Module4/Sample1/sample1.exe .
 ```
 
 Establish your baseline first — every later claim hangs off these:
 
 ```bash
-sha256sum direct_odd_loader.exe > baseline.txt
-file direct_odd_loader.exe >> baseline.txt
-x86_64-w64-mingw32-objdump -h direct_odd_loader.exe >> baseline.txt
+sha256sum sample1.exe > baseline.txt
+file sample1.exe >> baseline.txt
+x86_64-w64-mingw32-objdump -h sample1.exe >> baseline.txt
 cat baseline.txt
 ```
 
@@ -84,7 +84,7 @@ table?
 **Answer with:** one name, e.g. `xxxxx.dll`
 
 ```bash
-x86_64-w64-mingw32-objdump -p direct_odd_loader.exe | grep "DLL Name"
+x86_64-w64-mingw32-objdump -p sample1.exe | grep "DLL Name"
 ```
 
 **Justify it:** name the two DLLs that *are* present, and say in one sentence
@@ -100,7 +100,7 @@ why the absence you found is the whole point of the technique.
 
 ```bash
 python3 - <<'EOF'
-d = open('direct_odd_loader.exe','rb').read()
+d = open('sample1.exe','rb').read()
 sig = bytes.fromhex('4c8bd1b8')
 i, hits = 0, []
 while (i := d.find(sig, i)) != -1:
@@ -173,7 +173,7 @@ its embedded payload launch?
 **Answer with:** one word — the program name, without the file extension
 
 ```bash
-strings -n 6 direct_odd_loader.exe | grep -iE '\.exe'
+strings -n 6 sample1.exe | grep -iE '\.exe'
 ```
 
 **Justify it:** in one sentence, why is a program that *does this* still worth
@@ -189,7 +189,7 @@ there are stubs — once per stub — and nowhere else in the image?
 **Answer with:** a hex pair, exactly as `objdump`/`xxd` prints it, e.g. `8B C3`
 
 ```bash
-python3 -c "d=open('direct_odd_loader.exe','rb').read(); \
+python3 -c "d=open('sample1.exe','rb').read(); \
 print('count:', d.count(bytes.fromhex('0f05')))"
 ```
 
@@ -213,7 +213,7 @@ all you need:
 Find the `movabs`, read the key, walk the blob:
 
 ```bash
-x86_64-w64-mingw32-objdump -d -M intel direct_odd_loader.exe | grep -i movabs
+x86_64-w64-mingw32-objdump -d -M intel sample1.exe | grep -i movabs
 ```
 
 Then:

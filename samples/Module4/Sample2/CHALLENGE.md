@@ -1,15 +1,15 @@
-# Lab 3 — `indirect_payload.exe`
+# Lab 3 — `sample2.exe`
 
 **Module 4 · Chapter 3 lab · Indirect syscalls · Static only**
 
 > ⚠️ Detonation sandbox rules apply. Static work on `xavm`. If you run it at
-> all, `wvvm` only, snapshot first. See `../../Assets/Docs/BENIGN_PAYLOAD.md`.
+> all, `wvvm` only, snapshot first. See `BENIGN_PAYLOAD.md` in the module's `Assets/Docs/` (instructor copy).
 
 ---
 
 ## Brief
 
-`indirect_payload.exe` performs the same end behaviour as `direct_odd_loader.exe`
+`sample2.exe` performs the same end behaviour as `sample1.exe`
 — five NT calls, allocate, copy, flip, thread — but its manufacturer claims an
 EDR that caught C2 did not blink at this one.
 
@@ -44,15 +44,17 @@ Your chapter-2 YARA rule returns **nothing** on this file. That is the point.
 ## Setup
 
 ```bash
-cd /home/LocalAdmin/Desktop/samples/Module4/NEW/Challenges/Indirect_Payload
-ls -l          # indirect_payload.exe + CHALLENGE.md only - no source
-sha256sum indirect_payload.exe | tee ~/triage/lab3/baseline.txt
+cd /home/LocalAdmin/Desktop/samples/Module4/Sample2
+ls -l          # sample2.exe + CHALLENGE.md only - no source
+mkdir -p ~/triage/lab3 && cd ~/triage/lab3
+cp /home/LocalAdmin/Desktop/samples/Module4/Sample2/sample2.exe .
+sha256sum sample2.exe | tee baseline.txt
 ```
 
 Run your Chapter 2 rule first — **expect silence**, and understand why:
 
 ```bash
-yara ../Direct_Odd_Loader/direct.yar indirect_payload.exe
+yara ~/triage/lab2/sample1.yar sample2.exe
 # (no output — correct, and it is evidence, not a failure)
 ```
 
@@ -66,9 +68,9 @@ times does that pair appear in **this** image?
 **Answer with:** one number — `0`, `1`, `2`, …
 
 ```bash
-python3 -c "d=open('indirect_payload.exe','rb').read(); \
+python3 -c "d=open('sample2.exe','rb').read(); \
 print('0f05:', d.count(bytes.fromhex('0f05')))"
-yara ../Direct_Odd_Loader/direct.yar indirect_payload.exe   # silent
+yara ~/triage/lab2/sample1.yar sample2.exe   # silent - and that is the point
 ```
 
 **Justify it:** if the answer is zero, where does this binary's syscall
@@ -88,7 +90,7 @@ it in **this** binary?
 
 ```bash
 python3 - <<'EOF'
-d = open('indirect_payload.exe','rb').read()
+d = open('sample2.exe','rb').read()
 for n,h in [("4c8bd1","MS/ntdll form"),("4989ca","GNU-as form")]:
     print(f"{d.count(bytes.fromhex(n)):4d}  {h}")
 EOF
@@ -142,7 +144,7 @@ wrong value.
 **Answer with:** one word — the program name, without the file extension
 
 ```bash
-strings -n 6 indirect_payload.exe | grep -iE '\.exe'
+strings -n 6 sample2.exe | grep -iE '\.exe'
 ```
 
 **Justify it:** note whether the payload contains any networking capability, and
@@ -162,7 +164,7 @@ Masked the same way as Lab 2, but with a **different key**. Same two facts:
 2. the 8-byte key is a `movabs` immediate in the unmask loop
 
 ```bash
-x86_64-w64-mingw32-objdump -d -M intel indirect_payload.exe | grep -i movabs
+x86_64-w64-mingw32-objdump -d -M intel sample2.exe | grep -i movabs
 ```
 
 ```python
@@ -181,7 +183,7 @@ key byte order right.
 On `wvvm`, break on the trampoline's `jmp [rip+X]`. Single-step. Where is RIP
 after the step? It should be **inside `ntdll.dll`**.
 
-Then do the same on `direct_odd_loader.exe` at a patched stub. RIP will be in
+Then do the same on `sample1.exe` at a patched stub. RIP will be in
 your heap buffer — outside every loaded module.
 
 **That difference is the entire point of Chapter 3.** Do not skip this if you
