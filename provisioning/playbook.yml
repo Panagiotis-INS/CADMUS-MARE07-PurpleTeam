@@ -276,6 +276,64 @@
         read: Everyone
         state: present
 
+    # --- Defender neutralisation -------------------------------------------
+    # This host is the detonation sandbox; real-time protection would quarantine
+    # every sample on write to C:\Samples and kill payloads at thread creation.
+    # Tamper Protection CANNOT be disabled from Ansible - if it is on, the
+    # Set-MpPreference calls below no-op without error. Verify afterwards with
+    #   Get-MpComputerStatus | select RealTimeProtectionEnabled
+    # Note: registry policy is the one that survives a reboot.
+    - name: Disable Defender real-time protection and sample submission
+      ansible.windows.win_shell: |
+        Set-MpPreference -DisableRealtimeMonitoring $true
+        Set-MpPreference -DisableIOAVProtection $true
+        Set-MpPreference -DisableScriptScanning $true
+        Set-MpPreference -DisableBehaviorMonitoring $true
+        Set-MpPreference -MAPSReporting Disabled
+        Set-MpPreference -SubmitSamplesConsent NeverSend
+      changed_when: true
+
+    - name: Exclude lab paths and the sample binary from Defender
+      ansible.windows.win_shell: |
+        Add-MpPreference -ExclusionPath 'C:\Samples'
+        Add-MpPreference -ExclusionPath 'C:\Tools'
+        Add-MpPreference -ExclusionPath 'C:\Users\LocalAdmin\Desktop'
+        Add-MpPreference -ExclusionProcess 'sample1.exe'
+      changed_when: true
+
+    - name: Disable Defender via registry policy (survives reboot)
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender
+        name: DisableAntiSpyware
+        data: 1
+        type: dword
+
+    - name: Disable Defender real-time policy keys (survives reboot)
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection
+        name: "{{ item }}"
+        data: 1
+        type: dword
+      loop:
+        - DisableRealtimeMonitoring
+        - DisableBehaviorMonitoring
+        - DisableIOAVProtection
+        - DisableScriptScanning
+
+    - name: Verify Defender is actually off
+      ansible.windows.win_shell: |
+        $s = Get-MpComputerStatus
+        "RealTimeProtectionEnabled=$($s.RealTimeProtectionEnabled)"
+        "BehaviorMonitorEnabled=$($s.BehaviorMonitorEnabled)"
+        "IoavProtectionEnabled=$($s.IoavProtectionEnabled)"
+      register: defender_status
+      changed_when: false
+      failed_when: false
+
+    - name: Report Defender state
+      ansible.builtin.debug:
+        msg: "{{ defender_status.stdout_lines | default(['(status unavailable)']) }}"
+
 - name: Configure akvm
   hosts: akvm
   gather_facts: true

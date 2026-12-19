@@ -1,0 +1,12 @@
+flowchart TD
+    A["Payload runs"] --> B{"Where did syscall retire?"}
+    B -->|"Inside ntdll"| C["Looks like normal activity<br/>kernel callbacks still fire"]
+    B -->|"Outside ntdll"| D["ETW-TI syscall-from-image<br/>anomaly - SYSMON-ish"]
+    A --> E["VirtualAlloc size 0x37<br/>tiny RW→RX buffer"]
+    E --> F["Highly specific signature<br/>of a direct-syscall loader"]
+    A --> G["Thread start outside<br/>any loaded module"]
+    G --> H["Sysmon Event 8<br/>CREATE_REMOTE_THREAD-ish"]
+    C --> I["Still caught by:<br/>kernel callbacks, image load,<br/>NtCreateThreadEx telemetry"]
+    D --> I
+    F --> I
+    H --> I

@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph DIRECT["DIRECT - Sample1 / C2"]
+      D1["stack/heap stub<br/>mov eax, SSN"] --> D2["0F 05<br/>← here"]
+      D2 --> D3["kernel"]
+    end
+    subgraph INDIRECT["INDIRECT - C3"]
+      I1["trampoline in .text<br/>mov eax, [SSN]"] --> I2["jmp [gadget]<br/>→ ntdll"]
+      I2 --> I3["0F 05 in ntdll<br/>← here"]
+      I3 --> I4["kernel"]
+    end
+    D2 -.->|"RIP = our address<br/>NOISY"| X["Detection"]
+    I3 -.->|"RIP = ntdll<br/>QUIETER"| X

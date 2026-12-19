@@ -1,0 +1,13 @@
+flowchart TD
+    A["PE loads - no ntdll import<br/>IAT has only kernel32"] --> B["VirtualAlloc RW<br/>private buffer"]
+    B --> C["memcpy 55-byte stub templates<br/>from .text into the buffer"]
+    C --> D["Walk PEB - Ldr - ntdll base"]
+    D --> E["Parse export directory<br/>find NtXxx RVA"]
+    E --> F{"Prologue ==<br/>4C 8B D1 B8 ?"}
+    F -->|"Yes - clean"| G["SSN = *(DWORD*)(fn+4)<br/>Hell's Gate"]
+    F -->|"No - hooked"| H["Scan neighbours at 0x20 stride<br/>SSN = neighbour -/+ delta<br/>Halo's Gate"]
+    G --> I["Patch SSN into the COPY at +4<br/>NOT +5"]
+    H --> I
+    I --> J["VirtualProtect buffer to RX"]
+    J --> K["Call stub - 0F 05 executes<br/>from OUR buffer"]
+    K --> L["Ring 0 - correct SSN"]

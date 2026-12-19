@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph STUB["ntdll!NtCreateFile - 21 bytes on x64"]
+      direction TB
+      B0["+0  4C 8B D1<br/>mov r10, rcx"]
+      B1["+3  B8 xx xx xx xx<br/>mov eax, SSN"]
+      B2["+8  0F 05<br/>syscall"]
+      B3["+10 C3<br/>ret"]
+      B0 --> B1 --> B2 --> B3
+    end
+    STUB --> NOTE["EDR hooks patch +0 (or +3)<br/>with JMP to its own DLL"]
+    NOTE --> BYPASS["Bypass: extract the SSN<br/>and issue 0F 05 yourself"]

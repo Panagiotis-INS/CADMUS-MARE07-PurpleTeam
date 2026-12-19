@@ -1,0 +1,13 @@
+flowchart TD
+    A["Malware calls CreateFileW()"] --> B["KERNEL32.dll!CreateFileW<br/>(user-mode DLL, IAT import)"]
+    B --> C{"Is this a native<br/>NT function?"}
+    C -->|"No - Win32 wrapper"| D["KERNEL32.dll<br/>thin stub / tail jump"]
+    C -->|"Yes - native API"| E["ntdll.dll!NtCreateFile<br/>(SSN stub)"]
+    D --> E
+    E --> F["mov r10, rcx<br/>mov eax, SSN<br/>syscall"]
+    F --> G["Ring 0 transition<br/>nt!KiSystemCall64"]
+    G --> H["nt!NtCreateFile<br/>(kernel implementation)"]
+    H --> I["SSDT dispatch<br/>by SSN in EAX"]
+    I --> H
+    H --> J["Return to Ring 3<br/>sysret"]
+    J --> K["CreateFileW returns<br/>a handle"]

@@ -1,0 +1,9 @@
+flowchart TD
+    A["Resolve NtXxx in ntdll<br/>get SSN (Hell's/Halo's Gate)"] --> B["Find ANY 0F 05 inside ntdll<br/>Hell's Hall: anchor + 0xFF, scan fwd"]
+    B --> C["SetSSn(SSN, gadget)<br/>store to globals wSystemCall<br/>and qSyscallInsAdress"]
+    C --> D["RunSyscall:<br/>mov r10, rcx<br/>mov eax, [wSystemCall]<br/>jmp [qSyscallInsAdress]"]
+    D --> E["0F 05 executes INSIDE ntdll.dll"]
+    E --> F["RIP is a legitimate module address<br/>at the moment syscall retires"]
+    F --> G["Defeats: prologue hooks,<br/>syscall-from-non-module heuristics"]
+    D -.-> H["Direct syscall instead:<br/>0F 05 in heap buffer<br/>RIP outside any module"]
+    H -.-> I["Trips ETW-TI /<br/>CallStack heuristics"]
