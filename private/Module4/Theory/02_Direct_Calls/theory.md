@@ -23,10 +23,7 @@
 A **direct syscall** is one where the `0F 05` instruction executes from memory
 that the attacker controls — not from `ntdll`.
 
-```
-Normal:     your code → ntdll!NtXxx → [0F 05 in ntdll] → kernel
-Direct:     your code → your stub   → [0F 05 in YOUR buffer] → kernel
-```
+![Normal vs direct call path](../img/09_normal_vs_direct.png)
 
 The `syscall` still does its job. The kernel doesn't care where the instruction
 was. But the EDR's user-mode hook — which lives at `ntdll!NtXxx`'s entry —
@@ -51,14 +48,7 @@ engineering around Windows' refusal to make steps 2–3 easy.
 The loader needs the base of `ntdll` **without calling `LoadLibrary` or
 `GetModuleHandle`** (both are hooked or at least visible). It walks the PEB:
 
-```
-gs:[0x60]  ──► PEB
-                └── Ldr ──► InMemoryOrderModuleList
-                              ├── exe
-                              ├── ntdll.dll   ← find by name
-                              ├── KERNEL32.dll
-                              └── ...
-```
+![PEB module walk](../img/10_peb_module_walk.png)
 
 Then parse `ntdll`'s PE export directory to find the named function's RVA, and
 read its stub:
@@ -79,12 +69,7 @@ If the prologue has been patched (first byte `E9` = `jmp rel32`, or `FF 25` =
 `jmp [rip+disp]`), the read above returns garbage. But SSNs are **assigned in
 address order**, so the stub's neighbours are still clean:
 
-```
-              ... 4C 8B D1 B8 3C 00 00 00 0F 05 C3   NtXxx-2   (SSN 0x3C)
-              ... 4C 8B D1 B8 3D 00 00 00 0F 05 C3   NtXxx-1   (SSN 0x3D)
- hook:  E9 xx xx xx xx  ...   0F 05 C3                 NtXxx     (SSN 0x3E) HOOKED
-              ... 4C 8B D1 B8 3F 00 00 00 0F 05 C3   NtXxx+1   (SSN 0x3F)
-```
+![Halo's Gate neighbour walk](../img/11_halos_gate_neighbour_walk.png)
 
 Neighbours sit at a **`0x20` stride** (the stub block is padded). Scan outward:
 
@@ -141,13 +126,7 @@ Two obvious implementations both fail:
 
 The working design, used by both Sample1 and Challenge C2:
 
-```
-VirtualAlloc(55 bytes, RW)          ← 5 stubs × 11 bytes
-memcpy(stubs, StubBlockStart, 55)   ← templates are read-only in .text
-patch_stub(stub[i], ssn[i])         ← write to the COPY
-VirtualProtect(stubs, 55, RX)       ← flip W^X
-call through the copies
-```
+![Direct stub pipeline](../img/12_direct_stub_pipeline.png)
 
 **Analyst fingerprint:** a `VirtualAlloc` of a *tiny* size (55 bytes here, or
 `0x37`) followed immediately by `memcpy` from `.text`, then `VirtualProtect` to

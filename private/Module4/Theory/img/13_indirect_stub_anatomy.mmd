@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph IND["Indirect stub - bytes and meaning"]
+      direction TB
+      I1["49 89 CA<br/>mov r10, rcx<br/><b>NOT</b> 4C 8B D1"]
+      I2["8B 05 xx xx xx xx<br/>mov eax, [rip+disp32]<br/>SSN READ FROM MEMORY"]
+      I3["FF 25 xx xx xx xx<br/>jmp [rip+disp32]<br/>-> ntdll gadget"]
+      I1 --> I2 --> I3
+    end
+
+    I1 -.->|"different encoding<br/>to the direct stub"| D1["direct stub opens with<br/>4C 8B D1 - a real tell"]
+    I2 -.->|"SSN is not an immediate<br/>it is a pointer dereference"| D2["no imm32 SSN in the file<br/>static SSN extraction fails"]
+    I3 -.->|"0F 05 never appears here"| D3["0F 05 lives in ntdll .text<br/>RIP at retire = ntdll"]

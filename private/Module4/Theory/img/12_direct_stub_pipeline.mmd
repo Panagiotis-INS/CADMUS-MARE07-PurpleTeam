@@ -1,0 +1,7 @@
+flowchart TD
+    A["VirtualAlloc 55 bytes, RW<br/>5 stubs x 11 bytes"] --> B["memcpy from StubBlockStart<br/>templates live read-only in .text"]
+    B --> C["patch_stub each copy<br/>write SSN at +4"]
+    C --> D["VirtualProtect -> RX<br/>flip W^X"]
+    D --> E["call through the copies"]
+    E --> F["0F 05 executes from<br/>the private buffer"]
+    C -.->|"wrong offset"| BAD["patch at +5 instead of +4<br/>corrupts the SSN - the planted bug"]

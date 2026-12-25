@@ -1,0 +1,10 @@
+flowchart TD
+    A["stub called"] --> B["B9 hash32<br/>mov ecx, function hash"]
+    B --> C["E8 rel32<br/>call resolver"]
+    C --> D{"resolver"}
+    D --> E["walk the function table<br/>recompute hash per entry"]
+    E --> F["match found -><br/>address of the SW3_ stub"]
+    F --> G["ret -> stub body runs"]
+    note1["The hash is an immediate<br/>so the *call site* names the<br/>function indirectly"]
+    G -.-> note1
+    B -.-> n2["no readable name on the call<br/>symbols stripped - SW3_* absent"]

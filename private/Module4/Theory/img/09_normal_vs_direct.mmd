@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph NORM["Normal - documented path"]
+      direction LR
+      N1["your code"] --> N2["ntdll!NtXxx"]
+      N2 --> N3["0F 05<br/>in ntdll"]
+      N3 --> N4["kernel"]
+    end
+
+    subgraph DIR["Direct - attacker path"]
+      direction LR
+      D1["your code"] --> D2["your stub<br/>(your buffer)"]
+      D2 --> D3["0F 05<br/>in YOUR buffer"]
+      D3 --> D4["kernel"]
+    end
+
+    N3 -.->|"RIP inside a known module"| OK["Trusted"]
+    D3 -.->|"RIP outside any module"| BAD["Anomaly"]
+    N2 -.->|"prologue intact"| HOOKS["EDR prologue hook<br/>works here"]
+    D2 -.->|"no ntdll prologue<br/>to hook"| NOH["Prologue hook<br/>does NOT work here"]

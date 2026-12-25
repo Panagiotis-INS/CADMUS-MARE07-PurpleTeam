@@ -1,0 +1,12 @@
+flowchart TD
+    A["gs:[0x60]"] --> B["PEB"]
+    B --> C["Ldr<br/>PEB_LDR_DATA"]
+    C --> D["InMemoryOrderModuleList<br/>doubly-linked, in load order"]
+    D --> E["exe<br/>(first entry)"]
+    E --> F["ntdll.dll<br/>FIND BY NAME"]
+    F --> G["KERNEL32.dll"]
+    G --> H["..."]
+    F --> I["ntdll base address"]
+    I --> J["parse export directory<br/>or walk EAT"]
+    J --> K["NtXxx function pointer"]
+    K --> L["read prologue -> SSN<br/>(Hell's Gate / Halo's Gate)"]

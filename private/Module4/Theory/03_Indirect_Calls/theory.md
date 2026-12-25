@@ -116,11 +116,7 @@ Chapter 2 YARA rule returns nothing here.
 
 ### Tell 2 — the trampoline shape
 
-```
-mov r10, rcx                 49 89 CA      (note: NOT 4C 8B D1 — see below)
-mov eax, [rip+disp32]        8B 05 xx xx xx xx
-jmp  [rip+disp32]            FF 25 xx xx xx xx
-```
+![Indirect stub anatomy](../img/13_indirect_stub_anatomy.png)
 
 > **Why `49 89 CA` and not `4C 8B D1`?** `mov r10, rcx` has two encodings
 > depending on operand size prefix usage by the assembler. GNU-as emits

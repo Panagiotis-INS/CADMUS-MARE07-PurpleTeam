@@ -21,39 +21,6 @@ By the end of this chapter you can:
 Almost every Windows operation a program performs travels through the same
 stack of layers. Take `CreateFileW` — opening a file:
 
-```
-   your code
-      │  call CreateFileW
-      ▼
- ┌────────────────────────────────────────────┐
- │ LAYER 1 — Win32 API    kernel32.dll         │  documented, friendly
- │           CreateFileW                        │  (convert types, do
- │              └─► CreateFileA ─► ...          │   error translation)
- └────────────────────────────────────────────┘
-      │
-      ▼
- ┌────────────────────────────────────────────┐
- │ LAYER 2 — Native API   ntdll.dll            │  UNdocumented, raw
- │           NtCreateFile                       │  NTSTATUS returns
- └────────────────────────────────────────────┘
-      │   mov r10, rcx
-      │   mov eax, <SSN>
-      │   syscall          ← the Ring3 → Ring0 gate
-      ▼
-═══════════════════ privilege boundary ═══════════════════
-      │
-      ▼
- ┌────────────────────────────────────────────┐
- │ LAYER 3 — Kernel       ntoskrnl.exe          │  the real implementation
- │           nt!NtCreateFile                    │
- └────────────────────────────────────────────┘
-      │
-      ▼
- ┌────────────────────────────────────────────┐
- │ LAYER 4 — Drivers / filesystem               │  fltmgr, ntfs.sys, disk
- └────────────────────────────────────────────┘
-```
-
 **Key idea.** Layers 1, 3 and 4 are the system's actual behaviour. **Layer 2 is
 a doorway.** Everything this module is about lives at Layer 2.
 
@@ -150,21 +117,7 @@ This trips up everyone the first time:
 
 On x64 the sequence is:
 
-```
-user mode                     │  kernel mode
-─────────────────────────────┼───────────────────────────────
-mov r10, rcx                  │
-mov eax, <SSN>               │
-syscall ──────────────────────┼─► nt!KiSystemCall64
-                              │     save user RIP → RCX, RFLAGS → R11
-                              │     swap to kernel stack
-                              │     read SSDT[EAX]  ← dispatch by SSN!
-                              │     call nt!NtCreateFile
-                              │     sysret ────────┐
-◄─────────────────────────────┼────────────────────┘
-                              │
-ret                           │
-```
+![Ring 3 to Ring 0 transition](../img/07_ring_transition.png)
 
 The **SSDT** (System Service Descriptor Table) is the kernel's lookup array:
 index `EAX` → function pointer. This is why the SSN is all that matters.
@@ -176,14 +129,7 @@ index `EAX` → function pointer. This is why the SSN is all that matters.
 EDR products do not usually patch the kernel. They patch **`ntdll` in user
 mode**, in your process. The classic move:
 
-```
-BEFORE                          AFTER (EDR loaded)
-ntdll!NtCreateFile:              ntdll!NtCreateFile:
-  4C 8B D1  mov r10, rcx           E9 12 34 56 78  jmp <edr.dll+0x1234>
-  B8 xx..   mov eax, <SSN>        ...             (copied original elsewhere,
-  0F 05     syscall                                   or re-emitted later)
-  C3        ret
-```
+![Stub before and after an EDR hook](../img/08_stub_hook_before_after.png)
 
 Any program calling `NtCreateFile` **by name through the IAT** lands in the
 hook first. The EDR logs it, optionally inspects arguments, then lets it

@@ -1,0 +1,17 @@
+flowchart TD
+    subgraph BLOCK["Adjacent stubs in ntdll .text - 0x20 stride"]
+      direction TB
+      S1["NtXxx-2<br/>4C 8B D1 B8 3C 00 00 00 0F 05 C3<br/>SSN 0x3C - clean"]
+      S2["NtXxx-1<br/>4C 8B D1 B8 3D 00 00 00 0F 05 C3<br/>SSN 0x3D - clean"]
+      S3["NtXxx - TARGET<br/>E9 xx xx xx xx ... 0F 05 C3<br/>SSN 0x3E - HOOKED"]
+      S4["NtXxx+1<br/>4C 8B D1 B8 3F 00 00 00 0F 05 C3<br/>SSN 0x3F - clean"]
+      S1 --- S2 --- S3 --- S4
+    end
+
+    S3 --> Q["Prologue is not 4C 8B D1 B8<br/>Hell's Gate fails"]
+    Q --> SC["Scan outward by delta * 0x20"]
+    SC --> DN["downwards: fn - delta*0x20<br/>SSN = neighbour + delta"]
+    SC --> UP["upwards: fn + delta*0x20<br/>SSN = neighbour - delta"]
+    DN --> OK["SSN recovered"]
+    UP --> OK
+    OK --> W["Halo's Gate"]

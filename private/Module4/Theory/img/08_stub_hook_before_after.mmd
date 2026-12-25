@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph BEFORE["BEFORE - EDR loaded"]
+      direction TB
+      B1["+0  4C 8B D1<br/>mov r10, rcx"]
+      B2["+3  B8 xx xx xx xx<br/>mov eax, SSN"]
+      B3["+8  0F 05<br/>syscall"]
+      B4["+10 C3<br/>ret"]
+      B1 --> B2 --> B3 --> B4
+    end
+
+    subgraph AFTER["AFTER - EDR hooked"]
+      direction TB
+      A1["+0  E9 12 34 56 78<br/>jmp edr.dll+0x1234"]
+      A2["original bytes copied<br/>elsewhere, or re-emitted<br/>by the hook trampoline"]
+      A1 --> A2
+    end
+
+    BEFORE -->|"EDR patches +0<br/>with a 5-byte relative JMP"| AFTER
+    AFTER --> R["Why Hell's Gate checks<br/>the 4C 8B D1 B8 prologue"]
+    R --> S["Hook detected -><br/>fall back to Halo's Gate<br/>neighbour walk"]

@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    participant U as User mode (Ring 3)
+    participant N as ntdll!NtCreateFile
+    participant C as nt!KiSystemCall64 (Ring 0)
+    participant S as SSDT
+    participant K as nt!NtCreateFile
+
+    U->>N: mov r10, rcx
+    U->>N: mov eax, <SSN>
+    U->>C: syscall
+    Note over U,C: privilege boundary crossed here
+    C->>C: save user RIP -> RCX, RFLAGS -> R11
+    C->>C: swap to kernel stack
+    C->>S: read SSDT[EAX]
+    Note over S: dispatch by SSN, not by name
+    S->>K: call nt!NtCreateFile
+    K-->>C: NTSTATUS
+    C-->>U: sysret
+    U->>U: ret
+    Note over U: back in ntdll, status converted by kernel32

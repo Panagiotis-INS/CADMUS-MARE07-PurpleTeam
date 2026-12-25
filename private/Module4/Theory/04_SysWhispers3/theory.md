@@ -224,10 +224,7 @@ compiled code reproduces at scale.
 
 This is the Chapter 2 lesson upgraded. In a SysWhispers2/3 binary:
 
-```
-B9 <hash32>         mov ecx, <function hash>
-E8 <rel32>          call <resolver>
-```
+![SW3 hash resolver call](../img/14_sw3_hash_resolver.png)
 
 Not `B8 <ssn32>`. A `mov r10, rcx` stub whose `mov eax, imm32` operand is a
 plausible SSN (small, ascending) is hand-written or v1. One whose operand is a
