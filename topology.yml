@@ -19,7 +19,7 @@ hosts:
   - name: akvm
     flavor: c4_r8_d60
     base_box:
-      image: kali-2026.2-x86_64
+      image: kali-2026.4-x86_64
       mgmt_user: debian
       mgmt_protocol: ssh
     hidden: false
