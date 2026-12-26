@@ -14,7 +14,7 @@ hosts:
     base_box:
       image: windows-server-2019-x86_64
       mgmt_user: windows
-      mgmt_protocol: winrm
+      mgmt_protocol: ssh
     hidden: false
   - name: akvm
     flavor: c4_r8_d60
