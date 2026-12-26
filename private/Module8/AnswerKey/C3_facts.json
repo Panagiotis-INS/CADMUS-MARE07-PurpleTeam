@@ -1,0 +1,11 @@
+{
+  "exfil_domain": "cdn-metrics.sync-update.services",
+  "exfil_ip": "185.199.110.153",
+  "dns_query_count": 13,
+  "dns_nxdomain": 1,
+  "http_post_count": 5,
+  "http_total_bytes": 339968,
+  "loader_path": "C:\\Users\\LocalAdmin\\AppData\\Roaming\\svc_upd.exe",
+  "loader_pid": 6108,
+  "macro_parent": "WINWORD.EXE"
+}

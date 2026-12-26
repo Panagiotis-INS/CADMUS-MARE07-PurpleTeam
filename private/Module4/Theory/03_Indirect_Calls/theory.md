@@ -218,7 +218,7 @@ looking for the XOR.
 
 ## → Lab 3
 
-**[Open Lab 3 →](../../Challenges/Indirect_Payload/CHALLENGE.md)**
+**[Open Lab 3 →](../../Challenges/Sample2/CHALLENGE.md)**
 
 You will recover the SSN store address, the gadget pointer slot, and the flag —
 all statically.

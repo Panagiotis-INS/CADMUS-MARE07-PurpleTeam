@@ -1,0 +1,10 @@
+# Blue Coat-style HTTP proxy log excerpt
+# client: 10.10.10.4 (wvvm)
+timestamp                  method url                                                            bytes_out status
+-----------------------------------------------------------------------------------------------------------------
+2026-03-14T09:12:52.000Z   GET    http://cdn-metrics.sync-update.services/p.png?h=wvvm                   0 200
+2026-03-14T09:12:59.000Z   POST   http://cdn-metrics.sync-update.services/u.php                      12288 200
+2026-03-14T09:13:16.000Z   POST   http://cdn-metrics.sync-update.services/u.php                      65536 200
+2026-03-14T09:13:33.000Z   POST   http://cdn-metrics.sync-update.services/u.php                      65536 200
+2026-03-14T09:13:50.000Z   POST   http://cdn-metrics.sync-update.services/u.php                      65536 200
+2026-03-14T09:14:07.000Z   POST   http://cdn-metrics.sync-update.services/u.php                     131072 200

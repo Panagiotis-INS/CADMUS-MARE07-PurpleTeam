@@ -25,9 +25,9 @@ anything — and gives you two purpose-built samples to practise on.
 | # | Section | Type | Time | Link |
 |---|---|---|---|---|
 | 1 | How Windows calls work | Theory + **Quiz (10 Q)** | 25 min | [`Theory/01_Windows_Calls/`](Theory/01_Windows_Calls/theory.md) |
-| 2 | Identifying direct calls | Theory + **Lab** | 30 + 90 min | [`Theory/02_Direct_Calls/`](Theory/02_Direct_Calls/theory.md) · [`Lab 2`](../../samples/Module4/Sample1/CHALLENGE.md) |
-| 3 | Identifying indirect calls | Theory + **Lab** | 30 + 90 min | [`Theory/03_Indirect_Calls/`](Theory/03_Indirect_Calls/theory.md) · [`Lab 3`](../../samples/Module4/Sample2/CHALLENGE.md) |
-| 4 | SysWhispers3 — generated stubs | Theory + **Lab** | 35 + 90 min | [`Theory/04_SysWhispers3/`](Theory/04_SysWhispers3/theory.md) · [`Lab 4`](../../samples/Module4/Sample3/CHALLENGE.md) |
+| 2 | Identifying direct calls | Theory + **Lab** | 30 + 90 min | [`Theory/02_Direct_Calls/`](Theory/02_Direct_Calls/theory.md) · [`Lab 2`](Challenges/Sample1/CHALLENGE.md) |
+| 3 | Identifying indirect calls | Theory + **Lab** | 30 + 90 min | [`Theory/03_Indirect_Calls/`](Theory/03_Indirect_Calls/theory.md) · [`Lab 3`](Challenges/Sample2/CHALLENGE.md) |
+| 4 | SysWhispers3 — generated stubs | Theory + **Lab** | 35 + 90 min | [`Theory/04_SysWhispers3/`](Theory/04_SysWhispers3/theory.md) · [`Lab 4`](Challenges/Sample3/CHALLENGE.md) |
 
 **[→ Quiz 1 (questions)](Quiz/Quiz_01_Windows_Calls.md)** ·
 answers in [`Quiz/Quiz_01_Windows_Calls_ANSWERS.md`](Quiz/Quiz_01_Windows_Calls_ANSWERS.md) —
@@ -139,13 +139,10 @@ NEW/
 ├── Quiz/
 │   ├── Quiz_01_Windows_Calls.md
 │   └── Quiz_01_Windows_Calls_ANSWERS.md
-├── Challenges/
-│   ├── Direct_Odd_Loader/
-│   │   ├── direct_odd_loader.exe     ← the sample (no source)
-│   │   └── CHALLENGE.md
-│   └── Indirect_Payload/
-│       ├── indirect_payload.exe      ← the sample (no source)
-│       └── CHALLENGE.md
+├── Challenges/                      ← INSTRUCTOR ONLY (lab briefs)
+│   ├── Sample1/CHALLENGE.md
+│   ├── Sample2/CHALLENGE.md
+│   └── Sample3/CHALLENGE.md
 └── Assets/
     ├── LINKS.md
     └── Docs/BENIGN_PAYLOAD.md

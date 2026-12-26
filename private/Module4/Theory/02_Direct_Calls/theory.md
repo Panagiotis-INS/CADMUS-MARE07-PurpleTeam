@@ -246,7 +246,7 @@ Flag:         <CTF{...}>
 
 ## → Lab 2
 
-**[Open Lab 2 →](../../Challenges/Direct_Odd_Loader/CHALLENGE.md)**
+**[Open Lab 2 →](../../Challenges/Sample1/CHALLENGE.md)**
 
 The lab gives you a purpose-built sample with a **real planted defect** and an
 embedded flag. You will find both statically, before running anything.

@@ -55,7 +55,7 @@ Here you are reading **generated code**, which means:
 
 ```bash
 cd /home/LocalAdmin/Desktop/samples/Module4/Sample3
-ls -l          # syswhispers3_loader.exe + CHALLENGE.md — no source
+ls -l          # syswhispers3_loader.exe only — no source
 mkdir -p ~/triage/lab4 && cd ~/triage/lab4
 cp /home/LocalAdmin/Desktop/samples/Module4/Sample3/syswhispers3_loader.exe .
 

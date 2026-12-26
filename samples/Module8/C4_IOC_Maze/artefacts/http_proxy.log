@@ -1,0 +1,6 @@
+# HTTP proxy excerpt - client 10.10.10.4 (wvvm)
+timestamp                  method url                                                    bytes_out status
+---------------------------------------------------------------------------------------------------------
+2026-03-21T14:02:14.000Z   GET    http://20.70.254.11/wu.cab                                     0 200
+2026-03-21T14:03:13.000Z   GET    http://update.microsoft-sync.net/v2/pl.txt                     0 200
+2026-03-21T14:03:21.000Z   GET    http://a1847.g.akamai.net/f/1847/swf/1.swf                     0 200

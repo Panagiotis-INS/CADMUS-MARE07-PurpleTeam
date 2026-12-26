@@ -363,7 +363,7 @@ x86_64-w64-mingw32-objdump -d -M intel syswhispers3_loader.exe | grep -i movabs
 
 ## → Lab 4
 
-**[Open Lab 4 →](../../../../samples/Module4/Sample3/CHALLENGE.md)**
+**[Open Lab 4 →](../../Challenges/Sample3/CHALLENGE.md)**
 
 You will identify the recovery method from static evidence alone, prove the
 Chapter 2 signature fails, find the SSN/hash indirection, and recover the flag.

@@ -45,7 +45,7 @@ Your chapter-2 YARA rule returns **nothing** on this file. That is the point.
 
 ```bash
 cd /home/LocalAdmin/Desktop/samples/Module4/Sample2
-ls -l          # sample2.exe + CHALLENGE.md only - no source
+ls -l          # sample2.exe only - no source
 mkdir -p ~/triage/lab3 && cd ~/triage/lab3
 cp /home/LocalAdmin/Desktop/samples/Module4/Sample2/sample2.exe .
 sha256sum sample2.exe | tee baseline.txt

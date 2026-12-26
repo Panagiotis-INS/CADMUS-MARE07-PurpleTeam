@@ -56,7 +56,7 @@ Answer 7 is the flag, `CTF{...}` in 1337-speak.
 
 ```bash
 cd /home/LocalAdmin/Desktop/samples/Module4/Sample1
-ls -l          # you should see: sample1.exe, CHALLENGE.md
+ls -l          # you should see: sample1.exe
 mkdir -p ~/triage/lab2 && cd ~/triage/lab2
 cp /home/LocalAdmin/Desktop/samples/Module4/Sample1/sample1.exe .
 ```

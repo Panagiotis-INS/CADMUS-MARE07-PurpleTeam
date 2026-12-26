@@ -1,0 +1,15 @@
+{
+  "malicious_pid": 8220,
+  "malicious_lolbin": "regsvr32.exe",
+  "malicious_domain": "update.microsoft-sync.net",
+  "malicious_ip": "45.142.212.61",
+  "decoy_count": 5,
+  "decoy_ips": [
+    "20.70.254.11",
+    "142.250.200.4",
+    "34.120.54.15",
+    "23.62.99.70"
+  ],
+  "technique": "squiblydoo (T1218.010)",
+  "files_written_by_attack": 0
+}
