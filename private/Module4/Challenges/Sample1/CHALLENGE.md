@@ -117,17 +117,18 @@ you about whether these are independent stubs or one contiguous block.
 
 ## Task 3 — The patch offset (15 pts)
 
-**Question:** Inside a syscall stub, at which byte offset does the 32-bit SSN
-value begin?
+**Question:** A syscall stub contains the instruction `mov eax, imm32` at offset
+`+3`. The 32-bit value that follows it is the SSN. At which byte offset does
+that SSN begin?
 
-**Answer with:** one number — `0`, `1`, … `10`
+**Answer with:** one number between `0` and `10`
 
-Stub layout for reference:
+Stub layout for reference — the SSN row is blanked on purpose:
 
 ```
 +0   4C 8B D1      mov r10, rcx
 +3   B8            mov eax, imm32
-+4   ?? ?? ?? ??   <-- ?
++?   ?? ?? ?? ??   <-- SSN lives here. Where?
 +8   0F 05         syscall
 +10  C3            ret
 ```

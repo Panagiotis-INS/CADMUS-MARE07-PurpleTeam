@@ -38,6 +38,17 @@
         state: present
         update_cache: true
 
+    # Explicit JDK 25 install. Kept as its own task rather than a glob in the
+    # list above: the `openjdk-25-*` wildcard is resolved by apt, and a missing
+    # or renamed version fails here with a clear message instead of vanishing
+    # into a 20-package task. Note this supersedes default-jre as the Java
+    # runtime for triage tools; both can coexist.
+    - name: Install OpenJDK 25 (all openjdk-25-* packages)
+      ansible.builtin.apt:
+        name: "openjdk-25-*"
+        state: present
+        update_cache: true
+
     # NB: python3-venv is already installed by the apt task above (Noble needs
     # it for `python3 -m venv` to work at all).
     - name: Create virtualenv for malware-analysis Python libraries
@@ -462,6 +473,12 @@
           - upx-ucl
           - unzip
         state: present
+
+    - name: Install OpenJDK 25 (all openjdk-25-* packages)
+      ansible.builtin.apt:
+        name: "openjdk-25-*"
+        state: present
+        update_cache: true
 
     - name: Ensure Payloads directory exists
       ansible.builtin.file:

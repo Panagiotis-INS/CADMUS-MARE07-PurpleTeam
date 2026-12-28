@@ -235,6 +235,61 @@ bytes `+4..+7`. Writing at `+5` shifts by one and the 4-byte store now covers
 no longer contains a `syscall`; it contains `05 C3` and garbage. This is exactly
 the quiz Q7 / Lab 2 T3 linkage flagged in the Lab 1 section.
 
+#### Wording note — Task 3 was reworded to close an answer leak
+
+The **shipped** Task 3 text was changed after review. The old wording read
+*"Inside a syscall stub, at which byte offset does the 32-bit SSN value begin?"*
+and printed a reference diagram in which the SSN row was already labelled `+4`:
+
+```
++3   B8            mov eax, imm32
++4   ?? ?? ?? ??   <-- ?          <-- answer printed here
+```
+
+A student could read `4` straight off the diagram without reasoning about
+instruction length. The question was testing hexdump-reading, not encoding.
+
+**Current wording** (in `Challenges/Sample1/CHALLENGE.md`):
+
+> A syscall stub contains the instruction `mov eax, imm32` at offset `+3`. The
+> 32-bit value that follows it is the SSN. At which byte offset does that SSN
+> begin?
+
+and the diagram now blanks the row:
+
+```
++3   B8            mov eax, imm32
++?   ?? ?? ?? ??   <-- SSN lives here. Where?
+```
+
+**Why this is better, not just different.** The student is handed the one fact
+they cannot derive (`B8` occupies 1 byte at `+3`) and must do the arithmetic
+`+3 + 1 = +4` themselves. The skill under test is *understanding that an opcode
+is one byte and its immediate follows it* — which is exactly what quiz Q7
+measures and what the `+5` failure mode depends on.
+
+**Do not "restore" the labelled diagram.** If a student's handout still shows
+`+4`, they are working from a stale copy.
+
+#### Marking impact — the justification carries the marks
+
+The answer is a single digit and is guessable in 11 tries, so **the number alone
+must not earn full marks.** Award:
+
+| Evidence supplied | Marks |
+|---|---|
+| `4` + the store `mov DWORD PTR [rcx+0x4],edx` quoted, offset matched | **15 / 15** |
+| `4` + layout reasoning (`B8` at `+3`, imm32 follows) only | **10 / 15** |
+| `4` with no justification | **3 / 15** |
+| `5` (off-by-one) | 0 — and probe Task 4, same misconception |
+| Any answer naming a byte (e.g. `B8`) rather than an offset | 0 — question asks for an offset |
+
+> **The single most diagnostic wrong answer is `5`.** It is not a typo: it is the
+> same off-by-one that the binary *plants* in Task 4 (`add eax,r8d` where
+> `sub` belongs) and that quiz Q7 punishes. A student answering `5` has an
+> encoding mental model off by one byte, and will fail Task 4 for that reason
+> regardless of whether they find the branch.
+
 ### Task 4 — the planted defect → `up`
 
 This is the discriminator (20 pts) and worth the most discussion time.
