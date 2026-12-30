@@ -545,3 +545,32 @@
         daemon_reload: true
         enabled: true
         state: started
+
+# Disable unattended apt upgrades on the Linux VMs (xavm + akvm only).
+# The router is deliberately excluded, and wvvm is Windows so never eligible.
+# Pinned to concrete hostnames rather than a group reference: topology.yml has
+# no groups defined, so an `ssh_nodes`-style pattern would match nothing here.
+- name: Disable unattended apt upgrades
+  hosts: xavm, akvm
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Disable unattended upgrades in apt periodic config
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          APT::Periodic::Update-Package-Lists "0";
+          APT::Periodic::Unattended-Upgrade "0";
+
+    - name: Disable apt daily timers
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        state: stopped
+        enabled: false
+        masked: true
+      loop:
+        - apt-daily.timer
+        - apt-daily-upgrade.timer
