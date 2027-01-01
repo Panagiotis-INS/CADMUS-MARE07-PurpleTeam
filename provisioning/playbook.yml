@@ -425,6 +425,52 @@
       # ansible.builtin.debug:
         # msg: "{{ defender_status.stdout_lines | default(['(status unavailable)']) }}"
 
+    # --- Defender autostart helper ------------------------------------------
+    # Deploys a PowerShell script and registers it as an AtLogOn task for
+    # LocalAdmin. Scope is intentionally limited: no feature uninstall, no
+    # unsupported Tamper Protection bypass, no reboot. The script writes its own
+    # verification report to C:\Tools\defender-status.txt for manual evaluation.
+    #
+    # NOTE ON EFFECTIVENESS: with Tamper Protection ON, every setting the script
+    # applies is ignored. On a stock Server 2019 image TP is ON by default, so a
+    # clean /defender-status.txt showing "STILL ENABLED" is the expected first
+    # result until a local admin turns TP off in the Windows Security UI.
+    - name: Ensure C:\Tools exists for the Defender helper
+      ansible.windows.win_file:
+        path: C:\Tools
+        state: directory
+
+    - name: Deploy the Defender disable script
+      ansible.windows.win_copy:
+        src: "{{ playbook_dir }}/files/disable-defender.ps1"
+        dest: C:\Tools\disable-defender.ps1
+
+    - name: Register Defender helper as an AtLogOn task for LocalAdmin
+      ansible.windows.win_shell: |
+        $ErrorActionPreference = 'Stop'
+        $taskName = 'DisableWindowsDefender'
+        $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
+          -Argument '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\Tools\disable-defender.ps1'
+        # Run as LocalAdmin at logon, highest privileges so the HKLM writes and
+        # Set-MpPreference calls are not silently denied.
+        $trigger = New-ScheduledTaskTrigger -AtLogOn -User 'LocalAdmin'
+        $principal = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\LocalAdmin" `
+          -LogonType Interactive -RunLevel Highest
+        $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries `
+          -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) `
+          -StartWhenAvailable
+        Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger `
+          -Principal $principal -Settings $settings -Force `
+          -Description 'Apply Defender-disabling policy at LocalAdmin logon (lab detonation host).' | Out-Null
+        if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
+            "Registered task: $taskName"
+        } else {
+            Write-Error "Failed to register scheduled task: $taskName"
+        }
+      register: defender_task_reg
+      changed_when: "'Registered task' in defender_task_reg.stdout"
+      failed_when: defender_task_reg.rc != 0
+
     # --- Sample staging (AFTER Defender is confirmed off) -------------------
     - name: Copy samples folder to LocalAdmin Desktop
       ansible.windows.win_copy:
@@ -546,12 +592,19 @@
         enabled: true
         state: started
 
-# Disable unattended apt upgrades on the Linux VMs (xavm + akvm only).
-# The router is deliberately excluded, and wvvm is Windows so never eligible.
+# Disable unattended apt upgrades on the Linux VMs (xavm, akvm and router).
+# wvvm is Windows so never eligible.
 # Pinned to concrete hostnames rather than a group reference: topology.yml has
 # no groups defined, so an `ssh_nodes`-style pattern would match nothing here.
+#
+# NB: `router` is a stock platform-managed Debian 12 box - it is NOT covered by
+# provisioning/requirements.yml roles, so unlike xavm/akvm it has had no
+# ansible-role-user-access setup. It is managed over SSH as `debian`
+# (topology.yml mgmt_user) and `become: true` assumes that account has
+# passwordless sudo. If it does not, this play fails on `router` only; the
+# earlier Configure xavm/wvvm/akvm plays have already completed by then.
 - name: Disable unattended apt upgrades
-  hosts: xavm, akvm
+  hosts: xavm, akvm, router
   become: true
   gather_facts: false
   tasks:
