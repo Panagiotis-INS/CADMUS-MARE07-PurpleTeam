@@ -472,17 +472,28 @@
       failed_when: defender_task_reg.rc != 0
 
     # --- Sample staging (AFTER Defender is confirmed off) -------------------
+    # force: true is deliberate. With force: false, win_copy still creates the
+    # destination directory tree but skips any file it believes is already
+    # present, so a quarantined or stale half-copied state never self-heals -
+    # the target ends up with folders and no binaries. Overwriting is the right
+    # behaviour on an ephemeral detonation host: the staged files must always be
+    # the current build, never a left-over from a previous run.
+    #
+    # NOTE: if the target tree is ALREADY stale (folders present, .exe missing),
+    # this task alone will repopulate the missing files, but any partially
+    # written zero-byte stub of the same name WILL be overwritten - which is
+    # exactly what we want here.
     - name: Copy samples folder to LocalAdmin Desktop
       ansible.windows.win_copy:
         src: "{{ playbook_dir }}/../samples/"
         dest: C:\Users\LocalAdmin\Desktop\samples\
-        force: false
+        force: true
 
     - name: Copy samples into the C:\Samples drop folder
       ansible.windows.win_copy:
         src: "{{ playbook_dir }}/../samples/"
         dest: C:\Samples\
-        force: false
+        force: true
 
 - name: Configure akvm
   hosts: akvm
